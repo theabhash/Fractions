@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fraction Fun</title>
+<meta name="theme-color" content="#7a4fd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fractions">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f6ff;--ink:#1d2340;--soft:#5d6585;--line:#e2def3;--pur:#7a4fd0;--sun:#ffc531;--ok:#1f9d55;--okbg:#e3f6ea;--warnbg:#fff1e8;--c:#7a4fd0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:19px/1.4 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
+p{margin:8px 0}
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .1em;font-weight:800}
+.fr>span:first-child{border-bottom:.09em solid currentColor;padding:0 .14em .06em}
+.fr>span:last-child{padding:.06em .14em 0}
+.mx{display:inline-flex;align-items:center;gap:.04em;font-weight:800;vertical-align:middle}
+.mx .fr{font-size:.8em}
+.vis{max-width:100%;height:auto;display:block;margin:6px auto}
+/* hero */
+.hero{background:var(--pur);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.hero .in{max-width:720px;margin:0 auto;padding:20px 16px 26px;position:relative;z-index:1}
+.hero h1{font-size:clamp(38px,10vw,56px);line-height:1;margin:0;font-weight:800}
+.hero p{margin:6px 0 0;font-size:19px;opacity:.95;max-width:62%}
+.pz{position:absolute;right:-34px;top:-34px;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--sun) 0 270deg,#fff3 270deg 360deg);border:6px solid #fff6}
+.tot{display:inline-flex;gap:6px;align-items:center;background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px 2px;font-weight:800;font-size:22px;margin-top:12px}
+h2{font-size:25px;line-height:1.15;margin:24px 0 10px}
+.st{width:22px;height:22px;fill:#d3d9e8;flex:none}
+.st.on{fill:var(--sun)}
+.big .st{width:58px;height:58px}
+/* path */
+.path{display:flex;flex-direction:column;gap:10px}
+.tp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--c);border-radius:22px;padding:10px 12px;min-height:84px;position:relative}
+.tp .n{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.tp .e{font-size:38px;line-height:1;flex:none}
+.tp .tx{flex:1}
+.tp b{display:block;font-size:21px;line-height:1.1}
+.tp .tx span{color:var(--soft);font-size:15px;line-height:1.2;display:block}
+.tp .ss{display:flex;gap:1px;flex:none}
+.tp .ss .st{width:18px;height:18px}
+.tp.lock{border-style:dashed;border-color:#cfc9e2;background:transparent;color:#9a94b5;cursor:default}
+.tp.lock .n{background:#cfc9e2}
+.note{color:var(--soft);font-size:15px;margin-top:28px;border-top:2px dashed var(--line);padding-top:12px}
+.lnk{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-size:16px;min-height:44px;margin:4px 8px 4px 0}
+/* screens */
+.bar{display:flex;align-items:center;gap:10px;padding:12px 0 6px;position:sticky;top:0;background:var(--bg);z-index:5}
+.back{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);background:#fff;font-size:30px;font-weight:800;flex:none;line-height:1;padding:0 0 4px}
+.bar h3{margin:0;font-size:24px;line-height:1.1;flex:1}
+.who{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--c);border-radius:22px;padding:10px 14px;margin:6px 0 12px}
+.who .e{font-size:46px;line-height:1;flex:none}
+.who p{margin:0;font-size:18px;line-height:1.3}
+.btn{display:block;width:100%;min-height:66px;border-radius:22px;border:0;background:var(--c);color:#fff;font-size:26px;font-weight:800;margin-top:12px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.btn.alt{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn:active{transform:translateY(3px)}
+.prog{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}
+.prog i{width:16px;height:16px;border-radius:50%;background:#dcd8ea}
+.prog i.d{background:var(--c)}
+.prog i.cur{outline:3px solid var(--c);outline-offset:1px;background:#fff}
+.score{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:6px 2px}
+.qcard{background:#fff;border-radius:26px;border:3px solid var(--c);padding:16px 14px;text-align:center}
+.say{font-size:22px;line-height:1.35;font-weight:600}
+.say .fr{font-size:1.15em}
+.say small{display:block;color:var(--soft);font-size:16px;font-weight:500}
+.cmp{font-size:52px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:6px}
+.box{display:inline-block;width:62px;height:62px;border:4px dashed var(--c);border-radius:14px;color:var(--c);line-height:58px;font-size:40px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.choices.three{grid-template-columns:1fr 1fr 1fr}
+.choices.one{grid-template-columns:1fr}
+.ch{min-height:86px;border-radius:22px;border:3px solid var(--line);background:#fff;font-size:34px;font-weight:800;box-shadow:0 5px 0 var(--line);padding:6px}
+.choices.one .ch{font-size:26px;min-height:70px}
+.ch:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.ch.good{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 5px 0 var(--ok)}
+.ch.bad{background:#f1f2f6;color:#aab;border-color:#e2e4ec;box-shadow:none}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fb{margin-top:14px;border-radius:22px;padding:12px 14px;text-align:center}
+.fb.ok{background:var(--okbg);color:var(--ok);font-size:30px;font-weight:800}
+.fb.help{background:var(--warnbg);border:3px solid #ffd2bd;text-align:left}
+.fb.help .t{font-size:23px;font-weight:800;color:#b4441f;line-height:1.2;text-align:center}
+.fb .tt{text-align:center;font-weight:800;font-size:21px;color:#b4441f;margin-top:6px}
+.why{background:#fff;border-radius:18px;padding:8px 12px;margin-top:10px;font-size:18px;text-align:left;border:2px solid var(--line)}
+.why>b:first-child{display:block;color:var(--c);font-size:19px}
+.why .fr{font-size:1.1em}
+.small{font-size:16px;color:var(--soft)}
+.eqn{font-size:34px;text-align:center;font-weight:800;margin:4px 0}
+/* learn */
+.lc{background:#fff;border-radius:22px;border:2px solid var(--line);padding:12px 14px;margin:0 0 12px}
+.lc h4{margin:0 0 4px;font-size:22px;color:var(--c);line-height:1.15}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.ctl>span{color:var(--soft);font-size:17px}
+.ctl b{font-size:28px;min-width:34px;text-align:center}
+.pm{width:52px;height:52px;border-radius:50%;border:3px solid var(--c);background:#fff;color:var(--c);font-size:30px;font-weight:800;line-height:1;padding:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chip{min-width:50px;min-height:48px;border-radius:14px;border:3px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--soft);padding:2px 10px}
+.chip.on{border-color:var(--c);background:var(--c);color:#fff}
+.fbig{font-size:46px;text-align:center;line-height:1.1;margin:4px 0;color:var(--c)}
+.lsay{text-align:center;font-size:20px;color:var(--soft)}
+.tapv svg [data-i]{cursor:pointer}
+.fair{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.fair b{display:block;font-size:20px}
+.fair span{font-size:15px;color:var(--soft)}
+.okc{color:var(--ok)}.noc{color:#c0392b}
+.grp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.g{border:3px dashed #cfc9e2;border-radius:16px;padding:2px 8px;font-size:24px;letter-spacing:1px;background:#fff;line-height:1.4}
+.g.on{border:3px solid var(--c);background:color-mix(in srgb,var(--c) 18%,#fff)}
+.items{font-size:26px;letter-spacing:3px;line-height:1.5;max-width:320px;margin:8px auto 0}
+.pies{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pies .vis{margin:0}
+.stk{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:6px 0}
+.stk .fr{font-size:24px}
+.stk .vis{margin:0}
+.stk.solo{grid-template-columns:1fr}
+.steps .sp{border-left:5px solid var(--c);padding:2px 0 2px 10px;margin:8px 0;animation:pop .3s both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tips li{margin:4px 0}
+/* result */
+.res{text-align:center;padding-top:20px}
+.res h2{font-size:38px;margin:8px 0}
+.res .big{display:flex;justify-content:center;gap:6px}
+.res p{font-size:21px;margin:8px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:20px">This app needs JavaScript turned on.</p></noscript>
+<script>
+// ---------- saved progress (this device only) ----------
+const KEY='fractions-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==1)S={v:1,stars:{},test:null,sound:true};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let C='#7a4fd0',TM=null;
+function setC(c){C=c;document.body.style.setProperty('--c',c)}
+
+// ---------- the ten steps ----------
+const T=[
+ {id:'equal',title:'Equal parts',who:'Kristy',e:'🍕',c:'#e8663d',line:'I am sharing pizza at the club meeting. To be fair, every slice must be the same size!'},
+ {id:'name',title:'Name the fraction',who:'Claudia',e:'🎨',c:'#d6458f',line:'I love art! I paint some parts of a shape. Can you say what fraction I painted?'},
+ {id:'group',title:'Fraction of a group',who:'Mary Anne',e:'🧁',c:'#8a5cd6',line:'I baked lots of cupcakes. Let’s find a fraction of a group of things.'},
+ {id:'line',title:'Fractions on a number line',who:'Andy and Terry',e:'🪜',c:'#1f9d55',line:'We climb the ladder from the ground (0) up to our treehouse (1). Fractions live on the way up!'},
+ {id:'equiv',title:'Same amount, new name',who:'Jill',e:'🐱',c:'#0f8fa0',line:'I cut cake for my animals. Smaller pieces can still be the same amount of cake.'},
+ {id:'compare',title:'Bigger or smaller?',who:'Matilda',e:'📚',c:'#1f6fd1',line:'I like to think hard. Let’s find out which fraction is bigger.'},
+ {id:'amount',title:'Fraction of a number',who:'Stacey',e:'💰',c:'#b27c00',line:'I look after the club’s money and I love maths. Let’s find fractions of numbers.'},
+ {id:'mixed',title:'More than one whole',who:'The BFG',e:'🫙',c:'#4f5fd0',line:'I keep dreams in jars. Sometimes I fill more than one whole jar!'},
+ {id:'add',title:'Add and take away',who:'Charlie',e:'🍫',c:'#8b5a2b',line:'I share my chocolate bar. Let’s add and take away fractions.'},
+ {id:'puzzle',title:'Puzzle problems',who:'Miss Honey',e:'🍯',c:'#d9732b',line:'Test questions can look tricky. I’ll show you a clever trick: draw a bar!'}
+];
+const unlocked=i=>i===0||(S.stars[T[i-1].id]||0)>0;
+
+// ---------- helpers ----------
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickA=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const Mx=(w,a,b)=>a?`<span class="mx">${w}${F(a,b)}</span>`:String(w);
+function FS(a,b){const g=gcd(a,b),x=a/g,y=b/g;return y===1?String(x):F(x,y)}
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const DEN=['','whole','half','third','quarter','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
+function words(a,b){if(b===2)return a===1?'one half':NUMW[a]+' halves';return NUMW[a]+' '+DEN[b]+(a===1?'':'s')}
+const PAL=['#ff8a65','#ffd54f','#81c784','#4fc3f7','#ba68c8','#f06292','#aed581','#ffb74d','#90a4ae','#4db6ac','#9575cd','#e57373'];
+function light(hex,p=.45){const n=parseInt(hex.slice(1),16);const f=v=>Math.round(v+(255-v)*p);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+const setOf=k=>typeof k==='number'?new Set([...Array(k).keys()]):k;
+const kc=b=>{let k;do{k=R(1,b-1)}while(gcd(k,b)>1);return k};
+const randSet=(n,k)=>new Set(shuffle([...Array(n).keys()]).slice(0,k));
+const star=on=>`<svg class="st ${on?'on':''}" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`;
+const stars=n=>[0,1,2].map(i=>star(i<n)).join('');
+const PRAISE=['Yes! 🌟','Great thinking! ✨','Correct! 🎉','Brilliant! 💫','You got it! 🌟','Super! ⭐'];
+let AC;
+function tone(fs,dur){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*dur);g.gain.exponentialRampToValueAtTime(.18,t+i*dur+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*dur+dur);o.connect(g).connect(AC.destination);o.start(t+i*dur);o.stop(t+i*dur+dur+.05)})}catch(e){}}
+
+// ---------- pictures ----------
+const STK='stroke="#1d2340" stroke-width="2.5"';
+function pie(n,k,o={}){const s=o.size||150,r=s/2-4,cx=s/2,cy=s/2,col=o.col||C,sh=setOf(k);
+ const ang=o.angles||Array(n).fill(360/n);let a0=-90,out='';
+ const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+ for(let i=0;i<n;i++){const a1=a0+ang[i],[x0,y0]=P(a0),[x1,y1]=P(a1);
+  const d=n===1?`M${cx-r},${cy}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0`:`M${cx},${cy}L${x0.toFixed(2)},${y0.toFixed(2)}A${r},${r} 0 ${ang[i]>180?1:0},1 ${x1.toFixed(2)},${y1.toFixed(2)}Z`;
+  const fill=o.fillf?o.fillf(i):(sh.has(i)?col:'#fff');
+  out+=`<path data-i="${i}" d="${d}" fill="${fill}" ${STK} stroke-linejoin="round"/>`;a0=a1}
+ return `<svg class="vis" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}">${out}</svg>`}
+function bar(n,k,o={}){const w=o.w||300,h=o.h||64,col=o.col||C,sh=setOf(k),ws=o.widths||Array(n).fill(1),tot=ws.reduce((a,b)=>a+b,0);
+ let x=3,out='';for(let i=0;i<n;i++){const ww=(w-6)*ws[i]/tot;const fill=o.fillf?o.fillf(i):(sh.has(i)?col:'#fff');
+  out+=`<rect data-i="${i}" x="${x.toFixed(2)}" y="3" width="${ww.toFixed(2)}" height="${h-6}" fill="${fill}" ${STK}/>`;x+=ww}
+ return `<svg class="vis" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${out}</svg>`}
+function grid(r,c,k,o={}){const cs=o.cs||46,col=o.col||C,sh=setOf(k);let out='';
+ for(let i=0;i<r*c;i++){out+=`<rect data-i="${i}" x="${3+(i%c)*cs}" y="${3+Math.floor(i/c)*cs}" width="${cs}" height="${cs}" fill="${sh.has(i)?col:'#fff'}" ${STK}/>`}
+ return `<svg class="vis" viewBox="0 0 ${c*cs+6} ${r*cs+6}" width="${c*cs+6}" height="${r*cs+6}">${out}</svg>`}
+function nline(n,mark,o={}){const max=o.max||1,N=n*max,w=o.w||330,pad=26,y=62,h=o.lab?124:102,col=o.col||C,X=i=>pad+(w-2*pad)*i/N;let s='';
+ if(o.hops&&mark)for(let i=0;i<mark;i++){const a=X(i),b=X(i+1);s+=`<path d="M${a+2},${y-6}Q${(a+b)/2},${y-34} ${b-2},${y-6}" fill="none" stroke="${col}" stroke-width="3"/>`}
+ s+=`<line x1="${pad-10}" y1="${y}" x2="${w-pad+10}" y2="${y}" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/>`;
+ for(let i=0;i<=N;i++){const x=X(i),wh=i%n===0;
+  s+=`<line x1="${x}" y1="${y-(wh?14:9)}" x2="${x}" y2="${y+(wh?14:9)}" stroke="#1d2340" stroke-width="${wh?3.5:2.5}"/>`;
+  if(wh)s+=`<text x="${x}" y="${y+40}" font-size="22" font-weight="800" text-anchor="middle" fill="#1d2340">${i/n}</text>`;
+  else if(o.lab)s+=`<text x="${x}" y="${y+33}" font-size="14" font-weight="700" text-anchor="middle" fill="#5d6585">${i}</text><line x1="${x-7}" y1="${y+38}" x2="${x+7}" y2="${y+38}" stroke="#5d6585" stroke-width="1.5"/><text x="${x}" y="${y+53}" font-size="14" font-weight="700" text-anchor="middle" fill="#5d6585">${n}</text>`;
+  if(o.tap)s+=`<circle data-i="${i}" cx="${x}" cy="${y}" r="${i===mark?10:16}" fill="${i===mark?col:'#fff'}" fill-opacity="${i===mark?1:.01}" stroke="${i===mark?'#1d2340':'none'}" stroke-width="2"/>`}
+ if(mark!=null){const x=X(mark);s+=`<path d="M${x-11},${y-50}L${x+11},${y-50}L${x},${y-31}Z" fill="${col}" stroke="#1d2340" stroke-width="2" stroke-linejoin="round"/>`}
+ return `<svg class="vis" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`}
+function bmodel(total,b,k,o={}){const w=320,bw=(w-6)/b,col=o.col||C,m=total/b,fs=b>8?13:b>6?15:18;
+ let s=`<text x="${w/2}" y="17" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2340">${o.top??total}</text><path d="M4,34 V26 H${w-4} V34" fill="none" stroke="#1d2340" stroke-width="2"/>`;
+ for(let i=0;i<b;i++){const x=3+i*bw;s+=`<rect x="${x.toFixed(2)}" y="40" width="${bw.toFixed(2)}" height="46" fill="${i<k?col:'#fff'}" ${STK}/><text x="${(x+bw/2).toFixed(2)}" y="69" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${i<k?'#fff':'#1d2340'}">${o.lab?o.lab(i):m}</text>`}
+ let h=92;if(o.under!=null&&k>0){const x2=3+k*bw;s+=`<path d="M4,92 V100 H${(x2-1).toFixed(2)} V92" fill="none" stroke="${col}" stroke-width="2.5"/><text x="${Math.max(24,(4+x2)/2).toFixed(2)}" y="120" text-anchor="middle" font-size="17" font-weight="800" fill="${col}">${o.under}</text>`;h=128}
+ return `<svg class="vis" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`}
+function pies(top,b,size=80){let out='',left=top;const n=Math.max(1,Math.ceil(top/b));for(let j=0;j<n;j++){out+=pie(b,Math.min(b,Math.max(0,left)),{size});left-=b}return `<div class="pies">${out}</div>`}
+function groups(b,m,k,emo){return `<div class="grp">${Array.from({length:b},(_,i)=>`<div class="g ${i<k?'on':''}" data-i="${i}">${emo.repeat(m)}</div>`).join('')}</div>`}
+// square cut into a half, a quarter and two eighths (worth 4, 2, 1 and 1 eighths)
+const TRK=[[0,0,100,200,4],[100,0,100,100,2],[100,100,50,100,1],[150,100,50,100,1]];
+function tricky(set,rot,eighths){let s=TRK.map((r,i)=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${set.has(i)?C:'#fff'}" stroke="#1d2340" stroke-width="3"/>`).join('');
+ if(eighths)s+=`<g stroke="#1d2340" stroke-width="2" stroke-dasharray="6 5" fill="none"><line x1="50" y1="0" x2="50" y2="200"/><line x1="0" y1="100" x2="100" y2="100"/></g>`;
+ return `<svg class="vis" viewBox="-4 -4 208 208" width="180" height="180"><g transform="rotate(${rot} 100 100)">${s}</g></svg>`}
+
+// ---------- question maker ----------
+function okD(d){if(/<span>0<\/span>|NaN|undefined|Infinity|null/.test(d))return false;if(d.includes('-'))return false;
+ const num=d.replace(/[$a-z ]/gi,'');if(/^\d+(\.\d+)?$/.test(num)&&(+num<=0||num.includes('.')))return false;return true}
+function mk(say,vis,a,dist,ex,o={}){a=String(a);let ch;
+ if(o.order)ch=o.order;else{const seen=new Set([a]),ds=[];for(const d of shuffle(dist.filter(x=>x!=null).map(String))){if(seen.has(d)||!okD(d))continue;seen.add(d);ds.push(d)}const mm=a.match(/^(\$?)(\d+)(.*)$/);
+  if(mm)for(const x of [+mm[2]+1,+mm[2]-1,+mm[2]*2,+mm[2]+2,+mm[2]+10]){if(ds.length>=3)break;const d=mm[1]+x+mm[3];if(x>0&&!seen.has(d)){seen.add(d);ds.push(d)}}
+  ch=shuffle([a,...ds.slice(0,3)])}
+ return {say,vis,a,ch,ex}}
+
+function shapeFor(n,k){const set=randSet(n,k),G2={6:[2,3],8:[2,4],9:[3,3],10:[2,5],12:[3,4]},opts=['pie','bar'];if(G2[n])opts.push('grid','grid');
+ const s=pickA(opts);return s==='grid'?grid(G2[n][0],G2[n][1],set):s==='pie'?pie(n,set,{size:170}):bar(n,set,{w:300,h:70})}
+
+const G={
+ equal(){const ty=R(0,2);
+  if(ty<2){const n=pickA([2,3,4,5,6]),fair=Math.random()<.5,isPie=Math.random()<.5;let vis;
+   if(fair)vis=isPie?pie(n,0,{size:170}):bar(n,0,{w:300,h:70});
+   else{let ws;do{ws=Array.from({length:n},()=>R(1,4))}while(ws.every(x=>x===ws[0]));const t=ws.reduce((a,b)=>a+b,0);
+    vis=isPie?pie(n,0,{size:170,angles:ws.map(x=>x*360/t)}):bar(n,0,{w:300,h:70,widths:ws})}
+   return mk(`Is this ${isPie?'pizza':'chocolate bar'} cut into <b>equal parts</b>?`,vis,fair?'Yes':'No',[fair?'No':'Yes'],
+    fair?`<p>Yes! All ${n} parts are exactly the same size.</p>`:`<p>No. Some parts are bigger than others. For a fraction, <b>every part must be the same size</b>.</p>`)}
+  const n=pickA([2,3,4,5,6,8,10]);
+  return mk(`Kristy shares a pizza <b>fairly</b> between ${n} friends. What fraction does each friend get?`,pie(n,1,{size:160}),F(1,n),[F(n,1),F(1,n+1),F(2,n),F(n,n)],
+   `<p>The pizza is cut into <b>${n}</b> equal slices, one for each friend.</p>${pie(n,1,{size:130})}<p>Each friend gets 1 slice out of ${n}: ${F(1,n)}.</p>`)},
+ name(){const n=pickA([2,3,4,5,6,8,9,10,12]),k=R(1,n-1),ty=R(0,3);
+  if(ty===3)return mk(`How do we write <b>${words(k,n)}</b>?`,'',F(k,n),[F(n,k),F(k,n+k),F(k+1,n),F(1,n)],
+   `<p><b>${NUMW[k]}</b> is how many parts we have, so it goes on top. <b>${DEN[n]}s</b> means the whole is cut into ${n} equal parts, so ${n} goes on the bottom.</p>${bar(n,k,{w:280,h:50})}<p class="eqn">${F(k,n)}</p>`);
+  const not=ty===2,a=not?n-k:k;
+  return mk(`What fraction is ${not?'<b>not</b> painted':'painted'}?`,shapeFor(n,k),F(a,n),[F(n-a,n),F(a,n-a),F(n,a),F(a,n+1)],
+   `<p>Count <b>all</b> the equal parts: ${n}. That is the bottom number.</p><p>Count the ${not?'white':'painted'} parts: ${a}. That is the top number.</p><p class="eqn">${F(a,n)}</p>`)},
+ group(){const b=pickA([2,3,4,5,6]),m=R(2,b>4?4:5),T=b*m,k=kc(b),emo=pickA(['🧁','🍪','🍬','🐱','⭐']),A=k*m;
+  return mk(`Mary Anne has ${T} ${emo}. What is ${F(k,b)} of ${T}?`,`<div class="items">${emo.repeat(T)}</div>`,A,[m,T-A,A+m,A-m,k+b,T-k],
+   `<p>Share the ${T} into <b>${b}</b> equal groups (the bottom number). Each group has ${T} ÷ ${b} = <b>${m}</b>.</p>${groups(b,m,k,emo)}<p>Take <b>${k}</b> group${k>1?'s':''} (the top number): ${k} × ${m} = <b>${A}</b>.</p>`)},
+ line(){const n=R(2,8),k=R(1,n-1);
+  return mk(`Andy and Terry climb from the ground (0) to the treehouse (1). What fraction is the arrow pointing to?`,nline(n,k),F(k,n),[F(k,n+1),F(k+1,n),F(k,n-1),F(n,k)],
+   `<p>Count the <b>jumps</b> from 0 to 1, not the lines. There are <b>${n}</b> jumps, so each jump is ${F(1,n)}.</p>${nline(n,k,{hops:1})}<p>The arrow is <b>${k}</b> jump${k>1?'s':''} along: ${F(k,n)}.</p>`)},
+ equiv(){const b=pickA([2,3,4,5]);let a;do{a=R(1,b-1)}while(gcd(a,b)>1);const m=R(2,b<=3?4:3),ty=R(0,2);
+  const ex=`<p>Cut every piece into <b>${m}</b>. Now there are ${m} times as many pieces, and ${m} times as many are coloured.</p><div class="stk solo">${bar(b,a,{w:280,h:46})}${bar(b*m,a*m,{w:280,h:46})}</div><p class="eqn">${F(a,b)} = ${F(a*m,b*m)}</p><p class="small">Same amount of cake, just smaller pieces!</p>`;
+  if(ty===0)return mk(`Fill the gap: ${F(a,b)} = ${F('?',b*m)}`,bar(b,a,{w:280,h:56}),a*m,[a+m,a+(b*m-b),a,b*m-a*m,a*m+1],ex);
+  if(ty===1)return mk(`Which fraction is the <b>same amount</b> as ${F(a,b)}?`,bar(b,a,{w:280,h:56}),F(a*m,b*m),[F(a+m,b+m),F(a,b*m),F(a*m,b),F(a+1,b+1)],ex);
+  return mk(`Simplify ${F(a*m,b*m)}. <small>Write it with the smallest numbers you can.</small>`,bar(b*m,a*m,{w:300,h:56}),F(a,b),[F(a*m,b),F(a,b*m),F(a*m-1,b*m-1),F(b,a)],
+   `<p>Find a number that goes into both ${a*m} and ${b*m}: <b>${m}</b>.</p><p>${a*m} ÷ ${m} = ${a} and ${b*m} ÷ ${m} = ${b}.</p><div class="stk solo">${bar(b*m,a*m,{w:280,h:46})}${bar(b,a,{w:280,h:46})}</div><p class="eqn">${F(a*m,b*m)} = ${F(a,b)}</p>`)},
+ compare(){const ty=R(0,3);let a,b,c,d,why;
+  if(ty===0){b=d=pickA([3,4,5,6,8,10]);a=R(1,b-1);do{c=R(1,b-1)}while(c===a);why=`<p>The bottom numbers are the same, so the pieces are the <b>same size</b>. Just compare the tops: ${a} is ${a>c?'more':'less'} than ${c}.</p>`}
+  else if(ty===1){a=c=R(1,3);b=R(a+1,10);do{d=R(a+1,10)}while(d===b);why=`<p>The top numbers are the same. A <b>bigger bottom number means smaller pieces</b>! Eighths are smaller than quarters.</p>`}
+  else if(ty===2){const bb=pickA([2,3,4,5]);let aa;do{aa=R(1,bb-1)}while(gcd(aa,bb)>1);const m=R(2,3);[a,b,c,d]=Math.random()<.5?[aa,bb,aa*m,bb*m]:[aa*m,bb*m,aa,bb];why=`<p>Multiply the top and bottom of ${F(aa,bb)} by ${m} and you get ${F(aa*m,bb*m)}. They are the <b>same amount</b>.</p>`}
+  else{d=pickA([5,6,7,8,9,10]);do{c=R(1,d-1)}while(c*2===d);a=1;b=2;why=`<p>Half of ${d} is ${d%2?(d-1)/2+'½':d/2}. ${c} is ${c*2>d?'more':'less'} than that, so ${F(c,d)} is ${c*2>d?'more':'less'} than ${F(1,2)}.</p>`;if(Math.random()<.5)[a,b,c,d]=[c,d,a,b]}
+  const v=a*d-c*b,ans=v>0?'&gt;':v<0?'&lt;':'=';
+  return mk(`Which sign goes in the box?<div class="cmp">${F(a,b)}<span class="box">?</span>${F(c,d)}</div><small>&gt; means bigger than &nbsp; · &nbsp; &lt; means smaller than</small>`,'',ans,[],
+   `${why}<div class="stk">${F(a,b)}${bar(b,a,{w:260,h:44})}${F(c,d)}${bar(d,c,{w:260,h:44})}</div><p class="eqn">${F(a,b)} ${ans} ${F(c,d)}</p><p class="small">The open side of the sign faces the bigger fraction.</p>`,{order:['&gt;','&lt;','=']})},
+ amount(){const ty=R(0,3);let b,m,k,T,say,u=x=>String(x);
+  if(ty===0){b=pickA([2,3,4,5,10]);m=R(2,9);k=kc(b);T=b*m;u=x=>'$'+x;say=`Stacey has <b>$${T}</b> in the club money box. She spends ${F(k,b)} of it on snacks. How much does she spend?`}
+  else if(ty===1){b=pickA([2,3,4,5,6,10,12]);T=60;m=60/b;k=kc(b);u=x=>x+' min';say=`How many minutes is ${F(k,b)} of an hour? <small>1 hour = 60 minutes</small>`}
+  else if(ty===2){b=pickA([2,3,4,5,6]);m=R(3,8);k=kc(b);T=b*m;say=`There are <b>${T}</b> children at the club picnic. ${F(k,b)} of them wear hats. How many children wear hats?`}
+  else{b=pickA([3,4,5,8,10]);m=pickA([5,6,8,10,12,15]);k=kc(b);T=b*m;say=`Matilda's library book has <b>${T}</b> pages. She has read ${F(k,b)} of it. How many pages has she read?`}
+  const A=k*m;
+  return mk(say,'',u(A),[u(m),u(T-A),u(A+m),u(A-m),u(k*b),u(T-m)],
+   `<p><b>Step 1:</b> Draw a bar for ${u(T)}. Cut it into <b>${b}</b> equal boxes (the bottom number).</p><p><b>Step 2:</b> One box is ${T} ÷ ${b} = <b>${m}</b>.</p>${bmodel(T,b,k,{top:u(T),under:u(A)})}<p><b>Step 3:</b> Take <b>${k}</b> box${k>1?'es':''} (the top number): ${k} × ${m} = <b>${u(A)}</b>.</p>`)},
+ mixed(){const b=pickA([2,3,4,5,6]),w=R(1,3),a=R(1,b-1),top=w*b+a,ty=R(0,2);
+  const ex=`${pies(top,b,70)}<p>Each full jar is ${F(b,b)} = 1 whole. ${top} ÷ ${b} = ${w} remainder ${a}.</p><p>So ${F(top,b)} = ${Mx(w,a,b)}: ${w} whole jar${w>1?'s':''} and ${F(a,b)} more.</p>`;
+  if(ty===0)return mk(`The BFG has ${F(top,b)} jars of dreams. Write it as a <b>mixed number</b>.`,pies(top,b,70),Mx(w,a,b),[Mx(w+1,a,b),w>1?Mx(w-1,a,b):null,Mx(w,b-a,b),Mx(a,w,b),F(a,b)],ex);
+  if(ty===1)return mk(`Fill the gap: ${Mx(w,a,b)} = ${F('?',b)}`,'',top,[w+a,w*b,top+b,w*b-a,w*a+b],
+   `<p>Each whole is ${F(b,b)}. ${w} whole${w>1?'s':''} = ${w} × ${b} = ${w*b} pieces.</p><p>Add the ${a} extra: ${w*b} + ${a} = <b>${top}</b>.</p>${pies(top,b,70)}<p class="eqn">${Mx(w,a,b)} = ${F(top,b)}</p>`);
+  return mk(`${F(top,b)} is between which two whole numbers?`,'',`${w} and ${w+1}`,[`${w-1} and ${w}`,`${w+1} and ${w+2}`,`${a} and ${a+1}`,`${top} and ${top+1}`],ex+nline(b,top,{max:w+1}))},
+ add(){const b=pickA([4,5,6,8,10,12]),ty=R(0,2),C2=light(C);let a,c;
+  if(ty===0){a=R(1,b-2);c=R(1,b-1-a);const s=a+c;
+   return mk(`Charlie eats ${F(a,b)} of his chocolate bar, then ${F(c,b)} more. How much has he eaten altogether?`,'',F(s,b),[F(s,2*b),F(a*c,b),F(s+1,b),F(s-1,b)],
+    `${bar(b,0,{w:300,h:54,fillf:i=>i<a?C:i<s?C2:'#fff'})}<p>All the pieces are the same size, so the bottom number <b>stays ${b}</b>.</p><p>Add the top numbers: ${a} + ${c} = ${s}.</p><p class="eqn">${F(a,b)} + ${F(c,b)} = ${F(s,b)}</p><p class="small">Don't add the bottom numbers. The pieces don't change size!</p>`)}
+  if(ty===1){a=R(2,b-1);c=R(1,a-1);
+   return mk(`Charlie has ${F(a,b)} of a bar left. He gives ${F(c,b)} to Grandpa Joe. How much does Charlie have now?`,'',F(a-c,b),[F(a+c,b),F(a-c+1,b),F(a-c,b+1),F(c,b)],
+    `${bar(b,0,{w:300,h:54,fillf:i=>i<a-c?C:i<a?'#e3e5ee':'#fff'})}<p>He had ${a} pieces and gave away ${c} (the grey ones).</p><p>${a} − ${c} = ${a-c}, and the bottom stays ${b}.</p><p class="eqn">${F(a,b)} − ${F(c,b)} = ${F(a-c,b)}</p>`)}
+  a=R(1,b-1);
+  return mk(`Charlie's bar has ${b} equal pieces. He eats ${F(a,b)} of it. What fraction is <b>left</b>?`,bar(b,a,{w:300,h:54,col:'#e3e5ee'}),F(b-a,b),[F(a,b),F(b-a,b+1),F(1,b),F(b,b-a)],
+   `<p>The whole bar is ${F(b,b)} = 1.</p>${bar(b,0,{w:300,h:54,fillf:i=>i<a?'#e3e5ee':C})}<p class="eqn">${F(b,b)} − ${F(a,b)} = ${F(b-a,b)}</p>`)},
+ puzzle(){const ty=R(0,6);
+  if(ty===0){const b=R(3,6),m=pickA([4,5,6,8,10,12]),k=kc(b),T=b*m,A=T-k*m;
+   return mk(`Matilda's book has <b>${T}</b> pages. She read ${F(k,b)} of it on Saturday. How many pages does she <b>still</b> have to read?`,'',A,[k*m,m,T-m,A+m,b-k],
+    `<p>Draw a bar and cut it into <b>${b}</b> boxes. One box = ${T} ÷ ${b} = <b>${m}</b> pages.</p>${bmodel(T,b,k,{top:T+' pages'})}<p>She read ${k} box${k>1?'es':''}. ${b-k} box${b-k>1?'es are':' is'} left: ${b-k} × ${m} = <b>${A}</b> pages.</p>`)}
+  if(ty===1){const b=R(3,6),k=kc(b),m=R(2,9),P=k*m,A=b*m;
+   return mk(`${F(k,b)} of the children in Miss Honey's class is <b>${P}</b> children. How many children are in the whole class?`,'',A,[P*b,m,P+b,A+m,P+m,A-m],
+    `<p>Draw a bar with <b>${b}</b> boxes. ${k} box${k>1?'es':''} = ${P} children.</p>${bmodel(A,b,k,{top:'? children',under:P})}<p>So one box = ${P} ÷ ${k} = <b>${m}</b>.</p><p>The whole class is ${b} boxes: ${b} × ${m} = <b>${A}</b> children.</p>`)}
+  if(ty===2){const b1=pickA([2,3,4]),b2=pickA([2,3,4]),m=R(Math.ceil(12/(b1*b2)),Math.floor(60/(b1*b2))),T=b1*b2*m,g1=T/b1,l1=T-g1,g2=l1/b2,A=l1-g2;
+   return mk(`Charlie had <b>${T}</b> chocolates. He gave ${F(1,b1)} of them to Grandpa Joe. Then he gave ${F(1,b2)} of what was <b>left</b> to Grandma. How many does Charlie have now?`,'',A,[T-g1-T/b2,l1,g2,g1,A+m],
+    `<p><b>Step 1:</b> Grandpa Joe gets ${T} ÷ ${b1} = ${g1}. Left: ${T} − ${g1} = <b>${l1}</b>.</p>${bmodel(T,b1,1,{top:T})}<p><b>Step 2:</b> Grandma gets ${F(1,b2)} of the <b>${l1}</b> left: ${l1} ÷ ${b2} = ${g2}.</p>${bmodel(l1,b2,1,{top:l1})}<p>Left: ${l1} − ${g2} = <b>${A}</b> chocolates.</p><p class="small">Careful! The second fraction is of what was left, not of ${T}.</p>`)}
+  if(ty===3){if(Math.random()<.5){const w=R(1,2),b=pickA([2,4]),k=b===2?1:pickA([1,3]),A=w*60+k*60/b;
+    return mk(`How many minutes are there in ${Mx(w,k,b)} hours?`,'',A,[w*60+k*10,w*60,w*100+k*60/b,A+15,A-15],
+     `<p>${w} hour${w>1?'s':''} = ${w} × 60 = ${w*60} minutes.</p><p>${F(k,b)} of an hour = 60 ÷ ${b} × ${k} = ${k*60/b} minutes.</p><p>Total: ${w*60} + ${k*60/b} = <b>${A}</b> minutes.</p>`)}
+   const b=pickA([3,4,5,6,10,12]),k=kc(b),A=k*60/b;
+   return mk(`Miss Honey's lesson lasts ${F(k,b)} of an hour. How many minutes is that?`,'',A,[60/b,k*10,60-A,A+5,k+b],
+    `<p>1 hour = 60 minutes. Cut it into <b>${b}</b> equal boxes: 60 ÷ ${b} = ${60/b}.</p>${bmodel(60,b,k,{top:'60 minutes',under:A})}<p>${k} box${k>1?'es':''}: ${k} × ${60/b} = <b>${A}</b> minutes.</p>`)}
+  if(ty===4){const b=pickA([4,6,8,10,12]),d=b/2,c=R(1,d-1),cc=2*c,a=R(cc+1,b-1),r=a-cc;
+   return mk(`Kristy ate ${F(a,b)} of a pizza. Stacey ate ${F(c,d)} of the same pizza. How much <b>more</b> did Kristy eat?`,'',F(r,b),[F(a-c,b-d),F(a-c,b),F(a+cc,b),F(cc,b)],
+    `<p>First make the bottom numbers the same: ${F(c,d)} = ${F(cc,b)} (times top and bottom by 2).</p><div class="stk">${F(a,b)}${bar(b,a,{w:260,h:44})}${F(cc,b)}${bar(b,cc,{w:260,h:44})}</div><p class="eqn">${F(a,b)} − ${F(cc,b)} = ${F(r,b)}${gcd(r,b)>1?' = '+FS(r,b):''}</p>`)}
+  if(ty===5){let set;do{set=new Set([0,1,2,3].filter(()=>Math.random()<.5))}while(set.size===0||set.size===4);
+   const rot=pickA([0,90,180,270]),sum=[...set].reduce((s,i)=>s+TRK[i][4],0),cnt=set.size,v=sum/8;
+   const cand=[[cnt,4],[cnt,8],[sum,4],[8-sum,8],[sum+1,8],[cnt,3]].filter(([x,y])=>x<y&&x/y!==v).map(([x,y])=>F(x,y));
+   return mk(`What fraction of the square is shaded? <small>Careful: look at the sizes!</small>`,tricky(set,rot),FS(sum,8),cand,
+    `<p>The parts are <b>not</b> all the same size, so we can't just count them.</p><p>Cut the whole square into 8 equal pieces (eighths):</p>${tricky(set,rot,true)}<p>The shaded part covers <b>${sum}</b> eighths: ${F(sum,8)}${gcd(sum,8)>1?' = '+FS(sum,8):''}.</p>`)}
+  const pool=[];for(let b=2;b<=10;b++)for(let a=1;a<b;a++)if(gcd(a,b)===1)pool.push([a,b]);
+  let tr;do{tr=shuffle(pool.slice()).slice(0,3)}while(new Set(tr.map(([a,b])=>a/b)).size<3||Math.max(...tr.map(([a,b])=>a/b))-Math.min(...tr.map(([a,b])=>a/b))<.15);
+  const best=tr.reduce((p,q)=>q[0]/q[1]>p[0]/p[1]?q:p);
+  return mk(`Which fraction is the <b>biggest</b>?`,'',F(best[0],best[1]),tr.filter(x=>x!==best).map(([a,b])=>F(a,b)),
+   `<p>Draw them all the same length and compare. Tip: check if each one is more or less than a half.</p><div class="stk">${tr.map(([a,b])=>F(a,b)+bar(b,a,{w:260,h:40})).join('')}</div><p>${F(best[0],best[1])} has the longest coloured part.</p>`)}
+};
+
+// ---------- screens ----------
+const hdr=(t,back)=>`<div class="bar"><button class="back" onclick="${back}" aria-label="Back">‹</button><h3>${t}</h3></div>`;
+function stop(){clearInterval(TM);TM=null}
+function home(){stop();setC('#7a4fd0');
+ const tot=T.reduce((s,t)=>s+(S.stars[t.id]||0),0),all=T.every(t=>S.stars[t.id]);
+ let h=`<header class="hero"><div class="pz"></div><div class="in"><h1>Fraction Fun</h1><p>Learn fractions with your book friends.</p><span class="tot">${star(true)} ${tot} / ${T.length*3}</span></div></header><main class="wrap"><h2>Your fraction path</h2><div class="path">`;
+ T.forEach((t,i)=>{const op=unlocked(i);
+  h+=`<button class="tp ${op?'':'lock'}" style="--c:${t.c}" ${op?`onclick="topic(${i})"`:'aria-disabled="true"'}><span class="n">${i+1}</span><span class="e">${op?t.e:'🔒'}</span><span class="tx"><b>${t.title}</b><span>${op?'with '+t.who:'Finish step '+i+' to open'}</span></span>${op?`<span class="ss">${stars(S.stars[t.id]||0)}</span>`:''}</button>`});
+ h+=`</div><h2>Big Test</h2><button class="tp ${all?'':'lock'}" style="--c:#7a4fd0" ${all?'onclick="testIntro()"':'aria-disabled="true"'}><span class="e">${all?'🏆':'🔒'}</span><span class="tx"><b>OC-style test</b><span>${all?(S.test?`Best: ${S.test.best} of 12 in ${fmt(S.test.time)}`:'12 mixed questions, like the real test'):'Finish all 10 steps to open it.'}</span></span></button>
+ <div class="note"><button class="lnk" onclick="S.sound=!S.sound;save();home()">Sound: ${S.sound?'on 🔊':'off 🔇'}</button><button class="lnk" onclick="resetAll()">Start again</button><p>Progress is saved on this device only. No sign-in, nothing is sent anywhere.</p></div></main>`;
+ app.innerHTML=h;scrollTo(0,0)}
+function resetAll(){if(confirm('Start again? This clears all stars on this device.')){S={v:1,stars:{},test:null,sound:S.sound};save();home()}}
+function topic(i){stop();const t=T[i];setC(t.c);const s=S.stars[t.id]||0;
+ app.innerHTML=`<main class="wrap">${hdr(t.title,'home()')}<div class="who"><span class="e">${t.e}</span><p><b>${t.who}:</b> ${t.line}</p></div>
+ <div class="res" style="padding-top:4px"><div class="big">${stars(s)}</div></div>
+ <button class="btn" onclick="learn(${i})">📖 Learn</button><button class="btn" onclick="practice(${i})">✏️ Practise${s?' again':''}</button>
+ ${s&&i<T.length-1?`<button class="btn alt" onclick="topic(${i+1})">Next: ${T[i+1].title} ➜</button>`:''}</main>`;scrollTo(0,0)}
+function learn(i){stop();const t=T[i];setC(t.c);
+ app.innerHTML=`<main class="wrap">${hdr(t.title,`topic(${i})`)}<div class="who"><span class="e">${t.e}</span><p><b>${t.who}:</b> ${t.line}</p></div><div id="L"></div><button class="btn" onclick="practice(${i})">Now practise ✏️</button></main>`;
+ L[t.id]($('#L'));scrollTo(0,0)}
+
+// small interactive widgets: st = state, lim = allowed range for each number
+function widget(el,html,st,lim,draw){el.innerHTML=html;
+ const upd=()=>{for(const k in lim){const[lo,hi]=lim[k](st);st[k]=Math.max(lo,Math.min(hi,st[k]))}el.querySelectorAll('[data-v]').forEach(x=>x.textContent=st[x.dataset.v]);draw(st,el)};
+ el.onclick=e=>{const p=e.target.closest('[data-k]');if(p){st[p.dataset.k]+=+p.dataset.d;upd();return}
+  const c=e.target.closest('[data-set]');if(c){const[k,v]=c.dataset.set.split(':');st[k]=isNaN(v)?v:+v;upd();return}
+  const t=e.target.closest('[data-i]');if(t&&st.tap){st.tap(+t.dataset.i);upd()}};upd()}
+const pmc=(k,label)=>`<div class="ctl"><span>${label}</span><button class="pm" data-k="${k}" data-d="-1" aria-label="less">−</button><b data-v="${k}"></b><button class="pm" data-k="${k}" data-d="1" aria-label="more">+</button></div>`;
+const chips=(k,vals,cur,lab)=>`<div class="chips">${vals.map(v=>`<button class="chip ${v===cur?'on':''}" data-set="${k}:${v}">${lab?lab(v):v}</button>`).join('')}</div>`;
+const W=(el,id)=>el.querySelector('#'+id);
+
+const L={
+ equal(el){widget(el,`<div class="lc"><h4>Sharing fairly</h4><p>How many friends are sharing the pizza?</p><div id="w"></div></div>
+  <div class="lc"><h4>Fair or not fair?</h4><div class="fair"><div>${bar(4,0,{w:200,h:56})}<b class="okc">✔ Fair</b><span>4 equal parts</span></div><div>${bar(4,0,{w:200,h:56,widths:[1,2,1.4,.6]})}<b class="noc">✘ Not fair</b><span>different sizes</span></div></div><p>A fraction only works when <b>every part is the same size</b>.</p></div>`,
+  {n:4},{},(st,el)=>{W(el,'w').innerHTML=chips('n',[2,3,4,6,8],st.n)+pie(st.n,0,{size:200,fillf:i=>PAL[i%PAL.length]})+`<div class="fbig">Each friend gets ${F(1,st.n)}</div><p class="lsay">1 slice out of ${st.n} equal slices.</p>`})},
+ name(el){const st={n:4,sh:new Set([0]),shape:'pie',tap(i){st.sh.has(i)?st.sh.delete(i):st.sh.add(i)}};
+  widget(el,`<div class="lc"><h4>Make a fraction</h4><p>Tap the parts to paint them.</p>${pmc('n','Parts:')}<div id="sw"></div><div id="w" class="tapv"></div><div class="fbig" id="f"></div><p class="lsay" id="wd"></p></div>
+  <div class="lc"><h4>What the numbers mean</h4><p><b>Top number:</b> how many parts are painted.</p><p><b>Bottom number:</b> how many equal parts the whole is cut into.</p><p class="small">We say 1 half, 1 third, 1 quarter, 1 fifth, 1 sixth…</p></div>`,
+  st,{n:()=>[2,12]},(st,el)=>{[...st.sh].forEach(i=>{if(i>=st.n)st.sh.delete(i)});const k=st.sh.size;
+   W(el,'sw').innerHTML=chips('shape',['pie','bar'],st.shape,v=>v==='pie'?'⚪ Circle':'▭ Bar');
+   W(el,'w').innerHTML=st.shape==='pie'?pie(st.n,st.sh,{size:210}):bar(st.n,st.sh,{w:320,h:84});
+   W(el,'f').innerHTML=F(k,st.n);W(el,'wd').textContent=k===0?'Nothing painted yet.':k===st.n?`${words(k,st.n)}: that's the whole thing! ${k}/${st.n} = 1`:words(k,st.n)})},
+ group(el){const st={b:3,k:1,tap(i){st.k=i+1}};
+  widget(el,`<div class="lc"><h4>Share 12 cupcakes</h4><p>Pick the bottom number to make equal groups. Tap a group to choose the top number.</p><div id="w" class="tapv"></div></div>
+  <div class="lc"><h4>The trick</h4><p><b>Divide</b> by the bottom number, then <b>times</b> by the top number.</p><p class="eqn" style="font-size:26px">${F(2,3)} of 12 → 12 ÷ 3 = 4 → 4 × 2 = 8</p></div>`,
+  st,{k:s=>[1,s.b]},(st,el)=>{const m=12/st.b;W(el,'w').innerHTML=chips('b',[2,3,4,6],st.b)+groups(st.b,m,st.k,'🧁')+`<div class="fbig">${F(st.k,st.b)} of 12 = ${st.k*m}</div><p class="lsay">12 ÷ ${st.b} = ${m} in each group. ${st.k} group${st.k>1?'s':''} = ${st.k} × ${m} = ${st.k*m}.</p>`})},
+ line(el){const st={n:4,m:3,tap(i){st.m=i}};
+  widget(el,`<div class="lc"><h4>Climb to the treehouse</h4><p>The ground is 0. The treehouse is 1. Tap a spot on the line.</p>${pmc('n','Jumps:')}<div id="w" class="tapv"></div><div class="fbig" id="f"></div><p class="lsay" id="s"></p></div>
+  <div class="lc"><h4>Top tip</h4><p>Count the <b>jumps</b> (the spaces), not the lines! 4 jumps need 5 lines.</p></div>`,
+  st,{n:()=>[2,10],m:s=>[0,s.n]},(st,el)=>{W(el,'w').innerHTML=nline(st.n,st.m,{tap:1,hops:1,lab:1});W(el,'f').innerHTML=st.m===st.n?`${F(st.n,st.n)} = 1`:st.m===0?'0':F(st.m,st.n);W(el,'s').textContent=`${st.m} jump${st.m===1?'':'s'} out of ${st.n}.`})},
+ equiv(el){const FR=[[1,2],[1,3],[2,3],[3,4],[2,5]];
+  widget(el,`<div class="lc"><h4>Cut the cake smaller</h4><p>Pick a cake, then cut every piece into smaller pieces.</p><div id="w"></div></div>
+  <div class="lc"><h4>The rule</h4><p>Multiply (or divide) the top <b>and</b> the bottom by the same number. The amount stays the same.</p><p class="eqn" style="font-size:28px">${F(1,2)} = ${F(2,4)} = ${F(3,6)} = ${F(4,8)}</p></div>`,
+  {f:3,m:2},{},(st,el)=>{const[a,b]=FR[st.f],m=st.m;W(el,'w').innerHTML=chips('f',[0,1,2,3,4],st.f,v=>`${FR[v][0]}/${FR[v][1]}`)+`<div class="stk solo">${bar(b,a,{w:300,h:54})}${bar(b*m,a*m,{w:300,h:54})}</div>`+`<p class="lsay">Cut each piece into:</p>`+chips('m',[1,2,3,4],m)+`<div class="fbig">${F(a,b)} = ${F(a*m,b*m)}</div><p class="lsay">${a} × ${m} = ${a*m} and ${b} × ${m} = ${b*m}</p>`})},
+ compare(el){widget(el,`<div class="lc"><h4>Which is bigger?</h4><div class="row2">${pmc('a','Top')}${pmc('c','Top')}</div><div class="row2">${pmc('b','Bottom')}${pmc('d','Bottom')}</div><div id="w"></div></div>
+  <div class="lc"><h4>Matilda's rules</h4><ul class="tips"><li><b>Same bottom?</b> The bigger top wins. ${F(3,5)} &gt; ${F(2,5)}</li><li><b>Same top?</b> The <b>smaller</b> bottom wins (bigger pieces). ${F(1,3)} &gt; ${F(1,8)}</li><li><b>Neither?</b> Compare each one with a half, or draw them.</li></ul></div>`,
+  {a:1,b:2,c:2,d:5},{b:()=>[2,12],d:()=>[2,12],a:s=>[1,s.b],c:s=>[1,s.d]},(st,el)=>{const v=st.a*st.d-st.c*st.b,sg=v>0?'&gt;':v<0?'&lt;':'=';
+   W(el,'w').innerHTML=`<div class="stk">${F(st.a,st.b)}${bar(st.b,st.a,{w:260,h:44})}${F(st.c,st.d)}${bar(st.d,st.c,{w:260,h:44,col:light(C,.25)})}</div><div class="fbig">${F(st.a,st.b)} ${sg} ${F(st.c,st.d)}</div>`})},
+ amount(el){const DV=t=>[2,3,4,5,6,10,12].filter(b=>t%b===0);
+  widget(el,`<div class="lc"><h4>Stacey's bar method</h4><p>Pick a number and a fraction.</p><div id="w"></div>${pmc('k','Top number:')}<div id="s"></div></div>
+  <div class="lc"><h4>Remember</h4><p><b>Divide by the bottom</b> to find one box. <b>Times by the top</b> to find the answer.</p><p class="small">Example: ${F(3,4)} of 20 → 20 ÷ 4 = 5 → 5 × 3 = 15</p></div>`,
+  {T:12,b:3,k:2},{k:s=>[1,s.b]},(st,el)=>{if(st.T%st.b)st.b=DV(st.T)[0];if(st.k>st.b)st.k=st.b;el.querySelector('[data-v="k"]').textContent=st.k;const m=st.T/st.b;
+   W(el,'w').innerHTML=chips('T',[12,20,24,30,60],st.T)+`<p class="lsay">Bottom number:</p>`+chips('b',DV(st.T),st.b);
+   W(el,'s').innerHTML=bmodel(st.T,st.b,st.k,{under:st.k*m})+`<div class="fbig">${F(st.k,st.b)} of ${st.T} = ${st.k*m}</div><p class="lsay">${st.T} ÷ ${st.b} = ${m}, then ${m} × ${st.k} = ${st.k*m}</p>`})},
+ mixed(el){widget(el,`<div class="lc"><h4>Fill the dream jars</h4><p>Pick how many pieces make one jar, then add pieces.</p><div id="c"></div>${pmc('t','Pieces:')}<div id="w"></div></div>
+  <div class="lc"><h4>Two ways to write it</h4><p><b>Improper fraction:</b> the top is bigger than the bottom, like ${F(7,4)}.</p><p><b>Mixed number:</b> wholes and a fraction, like ${Mx(1,3,4)}.</p><p class="small">${F(7,4)}: 7 ÷ 4 = 1 remainder 3 → ${Mx(1,3,4)}</p></div>`,
+  {b:4,t:7},{t:s=>[1,4*s.b]},(st,el)=>{const b=st.b,t=st.t,w=Math.floor(t/b),a=t%b;
+   W(el,'c').innerHTML=chips('b',[2,3,4,5],b,v=>v===2?'halves':DEN[v]+'s');
+   W(el,'w').innerHTML=pies(t,b,90)+`<div class="fbig">${F(t,b)}${t>=b?' = '+Mx(w,a,b):''}</div><p class="lsay">${t>=b?`${w} full jar${w>1?'s':''}${a?` and ${F(a,b)} more`:''}`:'Less than one jar.'}</p>`+nline(b,t,{max:Math.max(1,Math.ceil(t/b))})})},
+ add(el){widget(el,`<div class="lc"><h4>Charlie's chocolate bar</h4><div id="c"></div>${pmc('a','First:')}${pmc('c','Then:')}<div id="w"></div></div>
+  <div class="lc"><h4>The rule</h4><p>When the bottom numbers are the same, <b>add or take away the tops</b>. The bottom stays the same because the pieces don't change size.</p><p class="small">${F(2,8)} + ${F(3,8)} = ${F(5,8)} &nbsp; (not ${F(5,16)}!)</p></div>`,
+  {b:8,a:3,c:2,op:'+'},{a:s=>[1,s.b-1],c:s=>s.op==='+'?[1,s.b-s.a]:[1,s.a]},(st,el)=>{const{b,a,c,op}=st,C2=light(C),r=op==='+'?a+c:a-c;
+   W(el,'c').innerHTML=chips('op',['+','−'],op,v=>v==='+'?'➕ Add':'➖ Take away')+chips('b',[4,5,6,8,10],b);
+   W(el,'w').innerHTML=bar(b,0,{w:320,h:60,fillf:op==='+'?i=>i<a?C:i<a+c?C2:'#fff':i=>i<a-c?C:i<a?'#e3e5ee':'#fff'})+`<div class="fbig">${F(a,b)} ${op} ${F(c,b)} = ${F(r,b)}</div><p class="lsay">${a} ${op} ${c} = ${r}, the bottom stays ${b}</p>`})},
+ puzzle(el){const EX=[
+   {q:`${F(3,4)} of the class is 18 children. How many children are in the class?`,s:[
+    `Draw a bar with <b>4</b> boxes (the bottom number). Colour <b>3</b> of them (the top number).${bmodel(24,4,3,{top:'? children',under:18,lab:()=>'?'})}`,
+    `3 boxes = 18, so 1 box = 18 ÷ 3 = <b>6</b>.${bmodel(24,4,3,{top:'? children',under:18})}`,
+    `The whole class is 4 boxes: 4 × 6 = <b>24 children</b>. Check: ${F(3,4)} of 24 = 18 ✔`]},
+   {q:`Matilda has 30 stickers. She gives away ${F(2,5)} of them. How many are left?`,s:[
+    `Bar with <b>5</b> boxes. One box = 30 ÷ 5 = <b>6</b>.${bmodel(30,5,2,{top:'30 stickers'})}`,
+    `She gives away 2 boxes. 3 boxes are left: 3 × 6 = <b>18 stickers</b>.`]},
+   {q:`Charlie has 24 chocolates. He gives ${F(1,2)} away, then ${F(1,3)} of what is left. How many now?`,s:[
+    `Half of 24 is 12. <b>12 are left.</b>${bmodel(24,2,1,{top:24})}`,
+    `Now take ${F(1,3)} of the <b>12</b> (not of 24!): 12 ÷ 3 = 4.${bmodel(12,3,1,{top:12})}`,
+    `12 − 4 = <b>8 chocolates</b>.`]},
+   {q:`What fraction of this square is shaded?${tricky(new Set([1,2]),0)}`,s:[
+    `The parts are different sizes! Don't just count them.`,
+    `Cut the square into 8 equal pieces.${tricky(new Set([1,2]),0,true)}`,
+    `The shaded parts cover 3 of the 8 pieces: <b>${F(3,8)}</b>.`]}];
+  const shown=EX.map(()=>0);
+  const draw=()=>{el.innerHTML=EX.map((x,j)=>`<div class="lc"><h4>Example ${j+1}</h4><p>${x.q}</p><div class="steps">${x.s.slice(0,shown[j]).map(s=>`<div class="sp">${s}</div>`).join('')}</div>${shown[j]<x.s.length?`<button class="btn alt" data-ex="${j}">${shown[j]?'Next step ➜':'Show me how'}</button>`:''}</div>`).join('')+
+   `<div class="lc"><h4>Miss Honey's test tips</h4><ul class="tips"><li>Read the question twice. Find what it is asking.</li><li>Draw a bar. The bottom number tells you how many boxes.</li><li>Find what <b>one box</b> is worth first.</li><li>Watch for “what is <b>left</b>” and “of the <b>rest</b>”.</li><li>Check your answer makes sense.</li></ul></div>`};
+  el.onclick=e=>{const b=e.target.closest('[data-ex]');if(b){shown[+b.dataset.ex]++;draw()}};draw()}
+};
+
+// ---------- practice and test ----------
+let P=null;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const secs=()=>Math.round((Date.now()-P.start)/1000);
+function practice(i){stop();const t=T[i];setC(t.c);const N=t.id==='puzzle'?6:8,qs=[],seen=new Set();let g=0;
+ while(qs.length<N&&g++<300){const q=G[t.id]();const key=q.say+q.a;if(seen.has(key)&&g<200)continue;seen.add(key);qs.push(q)}
+ P={i,t,qs,k:0,first:0,extra:0,test:false};showQ()}
+function testIntro(){stop();setC('#7a4fd0');app.innerHTML=`<main class="wrap">${hdr('Big Test','home()')}<div class="who"><span class="e">🏆</span><p><b>Miss Honey:</b> This test mixes everything, like the real OC test. 12 questions, one try each. After each one I'll show you how to work it out.</p></div>
+ <div class="lc"><ul class="tips"><li>A clock counts up, but there is no rush. Being careful is more important.</li><li>Draw bars in your head (or on paper!).</li></ul></div>${S.test?`<p style="text-align:center">Your best: <b>${S.test.best} of 12</b> in ${fmt(S.test.time)}</p>`:''}<button class="btn" onclick="startTest()">Start ➜</button></main>`;scrollTo(0,0)}
+function startTest(){const ids=shuffle(['name','group','line','equiv','compare','amount','mixed','add','puzzle','puzzle','puzzle','puzzle']);
+ P={test:true,qs:ids.map(id=>G[id]()),k:0,first:0,wrong:0,start:Date.now()};
+ stop();TM=setInterval(()=>{const e=$('#clk');if(e)e.textContent='⏱ '+fmt(secs())},1000);showQ()}
+function showQ(){const q=P.qs[P.k];P.tried=false;P.lock=false;
+ const long=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>8);
+ app.innerHTML=`<main class="wrap">${hdr(P.test?'Big Test':P.t.title,P.test?'testIntro()':`topic(${P.i})`)}
+ ${P.test?`<div class="score"><span>Question ${P.k+1} of ${P.qs.length}</span><span id="clk">⏱ ${fmt(secs())}</span></div>`:''}
+ <div class="prog">${P.qs.map((_,j)=>`<i class="${j<P.k?'d':j===P.k?'cur':''}"></i>`).join('')}</div>
+ <div class="qcard"><div class="say">${q.say}</div>${q.vis?`<div>${q.vis}</div>`:''}</div>
+ <div class="choices ${long?'one':q.ch.length===3?'three':''}">${q.ch.map((c,j)=>`<button class="ch" data-j="${j}">${c}</button>`).join('')}</div><div id="fb"></div></main>`;
+ app.querySelector('.choices').onclick=e=>{const b=e.target.closest('.ch');if(b&&!b.disabled&&!P.lock)answer(b,+b.dataset.j)};scrollTo(0,0)}
+function answer(b,j){const q=P.qs[P.k],fb=$('#fb'),all=[...app.querySelectorAll('.ch')];
+ if(q.ch[j]===q.a){b.classList.add('good');P.lock=true;all.forEach(x=>x.disabled=true);if(!P.tried)P.first++;tone([660,880],.12);
+  if(P.test||P.t.id==='puzzle'){fb.innerHTML=`<div class="fb ok">${pickA(PRAISE)}</div><div class="why"><b>How to work it out</b>${q.ex}</div><button class="btn" onclick="nextQ()">Next ➜</button>`}
+  else{fb.innerHTML=`<div class="fb ok">${pickA(PRAISE)}</div>`;setTimeout(nextQ,P.tried?1500:1000)}
+  return}
+ tone([330,262],.15);
+ if(P.test){P.lock=true;P.wrong++;b.classList.add('bad');all.forEach(x=>{x.disabled=true;if(q.ch[+x.dataset.j]===q.a)x.classList.add('good')});
+  fb.innerHTML=`<div class="fb help"><div class="t">Not this time. The answer is ${q.a}.</div><div class="why"><b>How to work it out</b>${q.ex}</div></div><button class="btn" onclick="nextQ()">Next ➜</button>`;return}
+ b.classList.add('bad','shake');b.disabled=true;
+ if(!P.tried&&P.extra<3){P.extra++;P.qs.push(G[P.t.id]())}P.tried=true;
+ fb.innerHTML=`<div class="fb help"><div class="t">Not quite. Let's work it out together.</div><div class="why">${q.ex}</div><div class="tt">Now pick again ☝️</div></div>`;
+ setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
+function nextQ(){P.k++;if(P.k<P.qs.length)showQ();else finish()}
+function finish(){stop();
+ if(P.test){const sc=P.qs.length-P.wrong,tm=secs();const nb=!S.test||sc>S.test.best||(sc===S.test.best&&tm<S.test.time);if(nb){S.test={best:sc,time:tm};save()}
+  app.innerHTML=`<main class="wrap"><div class="res"><div style="font-size:70px">${sc>=11?'🏆':sc>=8?'🌟':'💪'}</div><h2>${sc} of 12</h2><p>Time: ${fmt(tm)}${nb?' · New best!':''}</p><p>${sc===12?'Perfect! Every single one!':sc>=9?'Excellent work! You are nearly a fraction expert.':sc>=6?'Good work! Go back to the steps you found tricky, then try again.':'Keep going! Practise the steps again, and you will get there.'}</p></div>
+  <button class="btn" onclick="startTest()">Try again</button><button class="btn alt" onclick="home()">Home</button></main>`;tone([523,659,784,1047],.13);scrollTo(0,0);return}
+ const r=P.first/P.qs.length,st=r===1?3:r>=.75?2:1,id=P.t.id,was=S.stars[id]||0;S.stars[id]=Math.max(was,st);save();const nx=P.i+1;
+ app.innerHTML=`<main class="wrap"><div class="res"><div style="font-size:64px">${P.t.e}</div><div class="big">${stars(st)}</div><h2>${st===3?'Amazing!':st===2?'Great work!':'Well done!'}</h2><p>You got <b>${P.first}</b> right first time out of ${P.qs.length}.</p><p>${st<3?'Practise again to get 3 stars.':'You really know this one!'}</p>
+ ${!was&&nx<T.length?`<p><b>🔓 ${T[nx].title} is open now!</b></p>`:''}${!was&&nx===T.length?`<p><b>🔓 The Big Test is open now!</b></p>`:''}</div>
+ ${nx<T.length?`<button class="btn" onclick="topic(${nx})">Next: ${T[nx].title} ➜</button>`:`<button class="btn" onclick="testIntro()">Try the Big Test 🏆</button>`}
+ <div class="row2"><button class="btn alt" onclick="practice(${P.i})">Again</button><button class="btn alt" onclick="home()">Home</button></div></main>`;
+ tone([523,659,784],.13);scrollTo(0,0)}
+
+home();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
