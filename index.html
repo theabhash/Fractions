@@ -20,6 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:19px/1.4 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
@@ -55,6 +56,7 @@ h2{font-size:25px;line-height:1.15;margin:24px 0 10px}
 .tp.lock{border-style:dashed;border-color:#cfc9e2;background:transparent;color:#9a94b5;cursor:default}
 .tp.lock .n{background:#cfc9e2}
 .note{color:var(--soft);font-size:15px;margin-top:28px;border-top:2px dashed var(--line);padding-top:12px}
+.tp{text-decoration:none;color:inherit}
 .lnk{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-size:16px;min-height:44px;margin:4px 8px 4px 0}
 /* screens */
 .bar{display:flex;align-items:center;gap:10px;padding:12px 0 6px;position:sticky;top:0;background:var(--bg);z-index:5}
@@ -162,6 +164,8 @@ const T=[
  {id:'add',title:'Add and take away',who:'Charlie',e:'🍫',c:'#8b5a2b',line:'I share my chocolate bar. Let’s add and take away fractions.'},
  {id:'puzzle',title:'Puzzle problems',who:'Miss Honey',e:'🍯',c:'#d9732b',line:'Test questions can look tricky. I’ll show you a clever trick: draw a bar!'}
 ];
+const DIV={id:'div',title:'Division',who:'Mary Anne',e:'🍪',c:'#c2185b',line:'Division means sharing equally, or making equal groups. Let\u2019s learn it step by step, from easy to tricky!'};
+const ALL=[...T,DIV],DI=T.length;
 const unlocked=i=>i===0||(S.stars[T[i-1].id]||0)>0;
 
 // ---------- helpers ----------
@@ -257,7 +261,7 @@ const G={
    `<p>Count <b>all</b> the equal parts: ${n}. That is the bottom number.</p><p>Count the ${not?'white':'painted'} parts: ${a}. That is the top number.</p><p class="eqn">${F(a,n)}</p>`)},
  group(){const b=pickA([2,3,4,5,6]),m=R(2,b>4?4:5),T=b*m,k=kc(b),emo=pickA(['🧁','🍪','🍬','🐱','⭐']),A=k*m;
   return mk(`Mary Anne has ${T} ${emo}. What is ${F(k,b)} of ${T}?`,`<div class="items">${emo.repeat(T)}</div>`,A,[m,T-A,A+m,A-m,k+b,T-k],
-   `<p>Share the ${T} into <b>${b}</b> equal groups (the bottom number). Each group has ${T} ÷ ${b} = <b>${m}</b>.</p>${groups(b,m,k,emo)}<p>Take <b>${k}</b> group${k>1?'s':''} (the top number): ${k} × ${m} = <b>${A}</b>.</p>`)},
+   `<p>Share the ${T} equally into <b>${b}</b> groups (the bottom number). Each group gets <b>${m}</b>, because ${b} × ${m} = ${T}.</p>${groups(b,m,k,emo)}<p>Take <b>${k}</b> group${k>1?'s':''} (the top number): ${k} × ${m} = <b>${A}</b>.</p>`)},
  line(){const n=R(2,8),k=R(1,n-1);
   return mk(`Andy and Terry climb from the ground (0) to the treehouse (1). What fraction is the arrow pointing to?`,nline(n,k),F(k,n),[F(k,n+1),F(k+1,n),F(k,n-1),F(n,k)],
    `<p>Count the <b>jumps</b> from 0 to 1, not the lines. There are <b>${n}</b> jumps, so each jump is ${F(1,n)}.</p>${nline(n,k,{hops:1})}<p>The arrow is <b>${k}</b> jump${k>1?'s':''} along: ${F(k,n)}.</p>`)},
@@ -299,6 +303,29 @@ const G={
   a=R(1,b-1);
   return mk(`Charlie's bar has ${b} equal pieces. He eats ${F(a,b)} of it. What fraction is <b>left</b>?`,bar(b,a,{w:300,h:54,col:'#e3e5ee'}),F(b-a,b),[F(a,b),F(b-a,b+1),F(1,b),F(b,b-a)],
    `<p>The whole bar is ${F(b,b)} = 1.</p>${bar(b,0,{w:300,h:54,fillf:i=>i<a?'#e3e5ee':C})}<p class="eqn">${F(b,b)} − ${F(a,b)} = ${F(b-a,b)}</p>`)},
+ div(){const ty=R(0,6),emo=pickA(['🍪','🍬','🧁']);
+  if(ty===0){const f=R(2,6),m=R(2,8),t=f*m;
+   return mk(`${t} ${emo} are shared equally between ${f} friends. How many does each friend get?`,'',m,[t-f,f,m+1,m-1,t],
+    `<p>Ask: <b>${f} times what makes ${t}?</b></p><p>${f} × ${m} = ${t}, so each friend gets <b>${m}</b>.</p>${groups(f,m,f,emo)}<p class="eqn">${t} ÷ ${f} = ${m}</p>`)}
+  if(ty===1){const g=R(2,6),n=R(2,8),t=g*n;
+   return mk(`There are ${t} children. Each team has ${g} children. How many teams are there?`,'',n,[t-g,g,n+1,n-1,t+g],
+    `<p>How many groups of ${g} make ${t}? Count in ${g}s: ${Array.from({length:n},(_,j)=>g*(j+1)).join(', ')}.</p><p>That is <b>${n}</b> groups, so there are ${n} teams.</p><p class="eqn">${t} ÷ ${g} = ${n}</p>`)}
+  if(ty===2){const a=R(2,10),b=R(2,10),c=a*b;
+   return mk(`${c} ÷ ${a} = ?`,'',b,[a,b+1,b-1,c-a,b+2],`<p>Use your times tables: <b>${a} × ? = ${c}</b>.</p><p>${a} × ${b} = ${c}, so ${c} ÷ ${a} = <b>${b}</b>.</p>`)}
+  if(ty===3){const a=R(2,9),b=R(2,9),c=a*b;
+   if(Math.random()<.5)return mk(`What is the missing number?<div class="cmp" style="font-size:40px"><span class="box">?</span> ÷ ${a} = ${b}</div>`,'',c,[a+b,b,c+a,c-b,c+b],
+    `<p>Division is the opposite of times. Turn it around: ? = ${a} × ${b} = <b>${c}</b>.</p><p>Check: ${c} ÷ ${a} = ${b} ✔</p>`);
+   return mk(`What is the missing number?<div class="cmp" style="font-size:40px">${c} ÷ <span class="box">?</span> = ${b}</div>`,'',a,[b,c-b,a+1,a-1,a+2],
+    `<p>Ask: <b>what times ${b} makes ${c}?</b></p><p>${a} × ${b} = ${c}, so the missing number is <b>${a}</b>.</p><p>Check: ${c} ÷ ${a} = ${b} ✔</p>`)}
+  if(ty===4){const f=R(3,6),m=R(2,8),r=R(1,f-1),t=f*m+r;
+   return mk(`${t} ${emo} are shared between ${f} friends. How many does each get, and how many are left over?`,'',`${m} r ${r}`,[`${m+1} r ${r}`,`${m} r ${r+1}`,`${m-1} r ${r+f}`,`${r} r ${m}`],
+    `<p>${f} × ${m} = ${f*m}. That is the most we can share out (${f} × ${m+1} = ${f*(m+1)} is too many).</p><p>Each gets <b>${m}</b>, and ${t} − ${f*m} = <b>${r}</b> are left over.</p><p class="eqn">${t} ÷ ${f} = ${m} r ${r}</p><p class="small">“r” means remainder (left over). It must be smaller than ${f}.</p>`)}
+  if(ty===5){const f=R(3,6),m=R(2,7),r=R(1,f-1),t=f*m+r;
+   return mk(`${t} children go on a trip. ${f} children fit in each car. How many cars are needed so <b>everyone</b> can go?`,'',m+1,[m,m+2,r,t-f],
+    `<p>${t} ÷ ${f} = ${m} r ${r}.</p><p>${m} cars carry ${f*m} children, but ${r} child${r>1?'ren are':' is'} still waiting!</p><p>So we need one more car: <b>${m+1} cars</b>.</p><p class="small">Always think about what the leftover means in the story.</p>`)}
+  const d=pickA([2,3,4,5,6]);let q;do{q=R(11,Math.min(25,Math.floor(99/d)))}while(q%10===0);const t=d*q,tq=Math.floor(q/10)*10,P1=d*tq,P2=t-P1;
+  return mk(`${t} ÷ ${d} = ?`,'',q,[q+1,q-1,q+10,tq,q-10],
+   `<p>${t} is big, so <b>split it</b> into parts that are easy to share: ${t} = ${P1} + ${P2}.</p><p>${P1} ÷ ${d} = ${tq} (because ${d} × ${tq} = ${P1})</p><p>${P2} ÷ ${d} = ${q-tq} (because ${d} × ${q-tq} = ${P2})</p><p>Add them: ${tq} + ${q-tq} = <b>${q}</b>.</p><p class="small">Check: ${d} × ${q} = ${t} ✔</p>`)},
  puzzle(){const ty=R(0,6);
   if(ty===0){const b=R(3,6),m=pickA([4,5,6,8,10,12]),k=kc(b),T=b*m,A=T-k*m;
    return mk(`Matilda's book has <b>${T}</b> pages. She read ${F(k,b)} of it on Saturday. How many pages does she <b>still</b> have to read?`,'',A,[k*m,m,T-m,A+m,b-k],
@@ -338,18 +365,32 @@ function home(){stop();setC('#7a4fd0');
  let h=`<header class="hero"><div class="pz"></div><div class="in"><h1>Fraction Fun</h1><p>Learn fractions with your book friends.</p><span class="tot">${star(true)} ${tot} / ${T.length*3}</span></div></header><main class="wrap"><h2>Your fraction path</h2><div class="path">`;
  T.forEach((t,i)=>{const op=unlocked(i);
   h+=`<button class="tp ${op?'':'lock'}" style="--c:${t.c}" ${op?`onclick="topic(${i})"`:'aria-disabled="true"'}><span class="n">${i+1}</span><span class="e">${op?t.e:'🔒'}</span><span class="tx"><b>${t.title}</b><span>${op?'with '+t.who:'Finish step '+i+' to open'}</span></span>${op?`<span class="ss">${stars(S.stars[t.id]||0)}</span>`:''}</button>`});
- h+=`</div><h2>Big Test</h2><button class="tp ${all?'':'lock'}" style="--c:#7a4fd0" ${all?'onclick="testIntro()"':'aria-disabled="true"'}><span class="e">${all?'🏆':'🔒'}</span><span class="tx"><b>OC-style test</b><span>${all?(S.test?`Best: ${S.test.best} of 12 in ${fmt(S.test.time)}`:'12 mixed questions, like the real test'):'Finish all 10 steps to open it.'}</span></span></button>
+ h+=`</div><h2>Helpers</h2><div class="path"><button class="tp" style="--c:${DIV.c}" onclick="topic(DI)"><span class="e">🍪</span><span class="tx"><b>Division</b><span>Sharing and grouping, easy to tricky</span></span><span class="ss">${stars(S.stars.div||0)}</span></button><a class="tp" style="--c:#1f6fd1" href="${TT_URL}" target="_blank" rel="noopener"><span class="e">✖️</span><span class="tx"><b>Times tables</b><span>Opens your times tables app</span></span></a></div><h2>Test</h2><button class="tp ${all?'':'lock'}" style="--c:#7a4fd0" ${all?'onclick="testIntro()"':'aria-disabled="true"'}><span class="e">${all?'🏆':'🔒'}</span><span class="tx"><b>Test</b><span>${all?(S.test?`Best: ${S.test.best} of 12 in ${fmt(S.test.time)}`:'12 mixed questions'):'Finish all 10 steps to open it.'}</span></span></button>
  <div class="note"><button class="lnk" onclick="S.sound=!S.sound;save();home()">Sound: ${S.sound?'on 🔊':'off 🔇'}</button><button class="lnk" onclick="resetAll()">Start again</button><p>Progress is saved on this device only. No sign-in, nothing is sent anywhere.</p></div></main>`;
  app.innerHTML=h;scrollTo(0,0)}
 function resetAll(){if(confirm('Start again? This clears all stars on this device.')){S={v:1,stars:{},test:null,sound:S.sound};save();home()}}
-function topic(i){stop();const t=T[i];setC(t.c);const s=S.stars[t.id]||0;
+function topic(i){stop();const t=ALL[i];setC(t.c);const s=S.stars[t.id]||0;
  app.innerHTML=`<main class="wrap">${hdr(t.title,'home()')}<div class="who"><span class="e">${t.e}</span><p><b>${t.who}:</b> ${t.line}</p></div>
  <div class="res" style="padding-top:4px"><div class="big">${stars(s)}</div></div>
  <button class="btn" onclick="learn(${i})">📖 Learn</button><button class="btn" onclick="practice(${i})">✏️ Practise${s?' again':''}</button>
- ${s&&i<T.length-1?`<button class="btn alt" onclick="topic(${i+1})">Next: ${T[i+1].title} ➜</button>`:''}</main>`;scrollTo(0,0)}
-function learn(i){stop();const t=T[i];setC(t.c);
- app.innerHTML=`<main class="wrap">${hdr(t.title,`topic(${i})`)}<div class="who"><span class="e">${t.e}</span><p><b>${t.who}:</b> ${t.line}</p></div><div id="L"></div><button class="btn" onclick="practice(${i})">Now practise ✏️</button></main>`;
+ ${s&&i<DI-1?`<button class="btn alt" onclick="topic(${i+1})">Next: ${T[i+1].title} ➜</button>`:''}</main>`;scrollTo(0,0)}
+function learn(i){stop();const t=ALL[i];setC(t.c);
+ app.innerHTML=`<main class="wrap">${hdr(t.title,`topic(${i})`)}<div class="who"><span class="e">${t.e}</span><p><b>${t.who}:</b> ${t.line}</p></div>${['group','amount','mixed','puzzle'].includes(t.id)?helpCard(i):''}<div id="L"></div><button class="btn" onclick="practice(${i})">Now practise ✏️</button></main>`;
  L[t.id]($('#L'));scrollTo(0,0)}
+
+// help for children who haven't learned division yet
+const TT_URL='https://times-tables-fun.pages.dev';
+const helpCard=i=>`<div class="lc"><h4>Need help first?</h4><p>This lesson uses <b>sharing</b> and <b>times tables</b>.</p><button class="btn alt" onclick="learn(DI)">🍪 Learn division (sharing)</button><a class="btn alt" href="${TT_URL}" target="_blank" rel="noopener">✖️ Practise times tables</a></div>`;
+
+// number line: jump back from t to 0 in steps of s
+function jumpBack(t,s){const w=330,pad=20,y=74,X=v=>pad+(w-2*pad)*v/t;let o=`<line x1="${pad-6}" y1="${y}" x2="${w-pad+6}" y2="${y}" stroke="#1d2340" stroke-width="3"/>`;
+ for(let v=0;v<=t;v++){const big=v%s===0;o+=`<line x1="${X(v)}" y1="${y-(big?11:5)}" x2="${X(v)}" y2="${y+(big?11:5)}" stroke="#1d2340" stroke-width="${big?2.5:1.2}"/>`;if(big)o+=`<text x="${X(v)}" y="${y+32}" font-size="${t>24?12:15}" font-weight="700" text-anchor="middle" fill="#1d2340">${v}</text>`}
+ for(let v=t,n=1;v>0;v-=s,n++){const a=X(v),b=X(v-s);o+=`<path d="M${a},${y-5}Q${(a+b)/2},${y-42} ${b+3},${y-6}" fill="none" stroke="${C}" stroke-width="3"/><path d="M${b+3},${y-6}l7,-3l-3,7z" fill="${C}"/><text x="${(a+b)/2}" y="${y-30}" font-size="14" font-weight="800" text-anchor="middle" fill="${C}">${n}</text>`}
+ return `<svg class="vis" viewBox="0 0 ${w} 116" width="${w}" height="116">${o}</svg>`}
+// worked examples revealed one step at a time
+function stepper(el,EX,after=''){const shown=EX.map(()=>0);
+ const draw=()=>{el.innerHTML=EX.map((x,j)=>`<div class="lc"><h4>${x.h}</h4><p>${x.q}</p><div class="steps">${x.s.slice(0,shown[j]).map(t=>`<div class="sp">${t}</div>`).join('')}</div>${shown[j]<x.s.length?`<button class="btn alt" data-ex="${j}">${shown[j]?'Next step ➜':'Show me how'}</button>`:''}</div>`).join('')+after};
+ el.onclick=e=>{const b=e.target.closest('[data-ex]');if(b){shown[+b.dataset.ex]++;draw()}};draw()}
 
 // small interactive widgets: st = state, lim = allowed range for each number
 function widget(el,html,st,lim,draw){el.innerHTML=html;
@@ -374,8 +415,8 @@ const L={
    W(el,'f').innerHTML=F(k,st.n);W(el,'wd').textContent=k===0?'Nothing painted yet.':k===st.n?`${words(k,st.n)}: that's the whole thing! ${k}/${st.n} = 1`:words(k,st.n)})},
  group(el){const st={b:3,k:1,tap(i){st.k=i+1}};
   widget(el,`<div class="lc"><h4>Share 12 cupcakes</h4><p>Pick the bottom number to make equal groups. Tap a group to choose the top number.</p><div id="w" class="tapv"></div></div>
-  <div class="lc"><h4>The trick</h4><p><b>Divide</b> by the bottom number, then <b>times</b> by the top number.</p><p class="eqn" style="font-size:26px">${F(2,3)} of 12 → 12 ÷ 3 = 4 → 4 × 2 = 8</p></div>`,
-  st,{k:s=>[1,s.b]},(st,el)=>{const m=12/st.b;W(el,'w').innerHTML=chips('b',[2,3,4,6],st.b)+groups(st.b,m,st.k,'🧁')+`<div class="fbig">${F(st.k,st.b)} of 12 = ${st.k*m}</div><p class="lsay">12 ÷ ${st.b} = ${m} in each group. ${st.k} group${st.k>1?'s':''} = ${st.k} × ${m} = ${st.k*m}.</p>`})},
+  <div class="lc"><h4>The trick</h4><p>The <b>bottom</b> number says how many equal groups to make. The <b>top</b> number says how many groups to take.</p><p class="eqn" style="font-size:24px">${F(2,3)} of 12 → 3 groups of 4 → take 2 groups → 2 × 4 = 8</p></div>`,
+  st,{k:s=>[1,s.b]},(st,el)=>{const m=12/st.b;W(el,'w').innerHTML=chips('b',[2,3,4,6],st.b)+groups(st.b,m,st.k,'🧁')+`<div class="fbig">${F(st.k,st.b)} of 12 = ${st.k*m}</div><p class="lsay">12 shared into ${st.b} groups = ${m} in each (${st.b} × ${m} = 12). ${st.k} group${st.k>1?'s':''} = ${st.k} × ${m} = ${st.k*m}.</p>`})},
  line(el){const st={n:4,m:3,tap(i){st.m=i}};
   widget(el,`<div class="lc"><h4>Climb to the treehouse</h4><p>The ground is 0. The treehouse is 1. Tap a spot on the line.</p>${pmc('n','Jumps:')}<div id="w" class="tapv"></div><div class="fbig" id="f"></div><p class="lsay" id="s"></p></div>
   <div class="lc"><h4>Top tip</h4><p>Count the <b>jumps</b> (the spaces), not the lines! 4 jumps need 5 lines.</p></div>`,
@@ -404,6 +445,34 @@ const L={
   {b:8,a:3,c:2,op:'+'},{a:s=>[1,s.b-1],c:s=>s.op==='+'?[1,s.b-s.a]:[1,s.a]},(st,el)=>{const{b,a,c,op}=st,C2=light(C),r=op==='+'?a+c:a-c;
    W(el,'c').innerHTML=chips('op',['+','−'],op,v=>v==='+'?'➕ Add':'➖ Take away')+chips('b',[4,5,6,8,10],b);
    W(el,'w').innerHTML=bar(b,0,{w:320,h:60,fillf:op==='+'?i=>i<a?C:i<a+c?C2:'#fff':i=>i<a-c?C:i<a?'#e3e5ee':'#fff'})+`<div class="fbig">${F(a,b)} ${op} ${F(c,b)} = ${F(r,b)}</div><p class="lsay">${a} ${op} ${c} = ${r}, the bottom stays ${b}</p>`})},
+ div(el){el.innerHTML=['d1','d2','d3','d4','d5','d6'].map(x=>`<div id="${x}"></div>`).join('');
+  const plates=(f,m,emo='🍪')=>`<div class="grp">${Array.from({length:f},()=>`<div class="g on" style="text-align:center">🙂<br>${emo.repeat(m)||'–'}</div>`).join('')}</div>`;
+  widget(W(el,'d1'),`<div class="lc"><h4>Level 1: Sharing equally</h4><p>Division means sharing so that <b>everyone gets the same</b>. Hand them out one at a time, like dealing cards, until none are left.</p><p class="lsay">How many friends?</p><div id="c"></div><p class="lsay">How many cookies?</p><div id="n"></div><div id="w"></div></div>`,
+   {f:3,t:12},{},(st,el)=>{const ok=[6,8,9,10,12,15,16,18,20,24].filter(x=>x%st.f===0&&x/st.f<=6);if(!ok.includes(st.t))st.t=ok[Math.min(1,ok.length-1)];const m=st.t/st.f;
+    W(el,'c').innerHTML=chips('f',[2,3,4,5],st.f);W(el,'n').innerHTML=chips('t',ok,st.t);
+    W(el,'w').innerHTML=plates(st.f,m)+`<div class="fbig" style="font-size:36px">${st.t} ÷ ${st.f} = ${m}</div><p class="lsay">${st.t} shared between ${st.f} = ${m} each.<br>We say “${st.t} divided by ${st.f} is ${m}”.</p>`});
+  widget(W(el,'d2'),`<div class="lc"><h4>Level 2: Making equal groups</h4><p>Division also asks: <b>how many groups can I make?</b> Put the cookies into bags.</p><p class="lsay">Cookies in each bag:</p><div id="c"></div><p class="lsay">How many cookies?</p><div id="n"></div><div id="w"></div></div>`,
+   {g:3,t:12},{},(st,el)=>{const ok=[6,8,9,10,12,15,16,18,20,24].filter(x=>x%st.g===0&&x/st.g<=8&&x/st.g>=2);if(!ok.includes(st.t))st.t=ok[Math.min(1,ok.length-1)];const n=st.t/st.g;
+    W(el,'c').innerHTML=chips('g',[2,3,4,5],st.g);W(el,'n').innerHTML=chips('t',ok,st.t);
+    W(el,'w').innerHTML=groups(n,st.g,n,'🍪')+`<div class="fbig" style="font-size:36px">${st.t} ÷ ${st.g} = ${n}</div><p class="lsay">${st.t} cookies make <b>${n}</b> bags of ${st.g}.</p><p class="small" style="text-align:center">Sharing asks “how many each?”. Grouping asks “how many groups?”. Both are division!</p>`});
+  widget(W(el,'d3'),`<div class="lc"><h4>Level 3: Jump back on a number line</h4><p>Start at the big number. Jump back the same amount each time until you reach 0. <b>Count the jumps.</b></p><p class="lsay">Jump size:</p><div id="c"></div><p class="lsay">Start at:</p><div id="n"></div><div id="w"></div></div>`,
+   {s:3,t:15},{},(st,el)=>{const ok=[2,3,4,5,6,7,8].map(k=>k*st.s).filter(x=>x<=30);if(!ok.includes(st.t))st.t=ok[Math.min(3,ok.length-1)];const n=st.t/st.s;
+    W(el,'c').innerHTML=chips('s',[2,3,4,5],st.s);W(el,'n').innerHTML=chips('t',ok,st.t);
+    W(el,'w').innerHTML=jumpBack(st.t,st.s)+`<div class="fbig" style="font-size:36px">${st.t} ÷ ${st.s} = ${n}</div><p class="lsay">${n} jumps of ${st.s} take you from ${st.t} back to 0.</p>`});
+  widget(W(el,'d4'),`<div class="lc"><h4>Level 4: Use your times tables</h4><p>Times and divide are <b>opposites</b>. If you know one times fact, you get two divide facts free! Pick a times fact:</p>${pmc('a','First:')}${pmc('b','Second:')}<div id="w"></div><p class="small">So to work out 35 ÷ 5, ask: “5 times what makes 35?” 5 × 7 = 35, so the answer is 7.</p></div>`,
+   {a:3,b:4},{a:()=>[2,10],b:()=>[2,10]},(st,el)=>{const{a,b}=st,c=a*b;
+    W(el,'w').innerHTML=`<div class="fbig" style="font-size:30px;line-height:1.5">${a} × ${b} = ${c}<br>${b} × ${a} = ${c}<br><span style="color:var(--ink)">${c} ÷ ${a} = ${b}<br>${c} ÷ ${b} = ${a}</span></div>`});
+  widget(W(el,'d5'),`<div class="lc"><h4>Level 5: Leftovers (remainders)</h4><p>Sometimes things don't share out exactly. The ones left over are called the <b>remainder</b>, written with an “r”.</p><p class="lsay">How many friends?</p><div id="c"></div>${pmc('t','Cookies:')}<div id="w"></div></div>`,
+   {f:4,t:14},{t:()=>[5,30]},(st,el)=>{const m=Math.floor(st.t/st.f),r=st.t%st.f;W(el,'c').innerHTML=chips('f',[2,3,4,5,6],st.f);
+    W(el,'w').innerHTML=plates(st.f,m)+(r?`<div class="grp"><div class="g" style="text-align:center">left over<br>${'🍪'.repeat(r)}</div></div>`:'')+`<div class="fbig" style="font-size:36px">${st.t} ÷ ${st.f} = ${m}${r?` r ${r}`:''}</div><p class="lsay">${st.f} × ${m} = ${st.f*m}${r?`, and ${r} left over`:', nothing left over'}.</p><p class="small" style="text-align:center">The remainder is always smaller than the number you divide by.</p>`});
+  stepper(W(el,'d6'),[
+   {h:'Level 6: Big numbers – split them',q:'48 ÷ 3 = ?',s:[`48 is too big for the times tables. <b>Split it</b> into parts that share easily: 48 = 30 + 18.`,`30 ÷ 3 = 10 and 18 ÷ 3 = 6.`,`Add the answers: 10 + 6 = <b>16</b>. Check: 3 × 16 = 48 ✔`]},
+   {h:'Level 6: Dividing by 2, 4 and 10',q:'84 ÷ 4 = ?',s:[`÷ 2 means <b>halve</b>. ÷ 4 means <b>halve, then halve again</b>.`,`Half of 84 is 42.`,`Half of 42 is <b>21</b>. So 84 ÷ 4 = 21.`,`Bonus: ÷ 10 is easy too. 70 ÷ 10 = 7, because 7 × 10 = 70.`]},
+   {h:'Level 7: Missing numbers',q:'? ÷ 6 = 7',s:[`Division is the opposite of times, so <b>turn it around</b>: ? = 6 × 7.`,`6 × 7 = <b>42</b>.`,`Check: 42 ÷ 6 = 7 ✔`]},
+   {h:'Level 7: Think about the leftover',q:'27 children go on a trip. 5 children fit in each car. How many cars are needed?',s:[`27 ÷ 5 = 5 r 2.`,`5 cars carry 25 children, but 2 children are still waiting!`,`So we need <b>6 cars</b>. In stories, always think about what the leftover means.`]},
+   {h:'Level 7: Share money',q:'Stacey shares $50 equally between 4 friends. How much does each get, and how much is left?',s:[`Find the biggest times-4 fact that fits under 50: 4 × 12 = 48 (4 × 13 = 52 is too much).`,`Each friend gets <b>$12</b>.`,`50 − 48 = <b>$2 left over</b>.`]},
+   {h:'Level 7: Trick question',q:'Which is bigger: 36 ÷ 4 or 45 ÷ 5?',s:[`Work out each one. 36 ÷ 4 = 9, because 4 × 9 = 36.`,`45 ÷ 5 = 9, because 5 × 9 = 45.`,`They are <b>the same</b>! Don't guess from the size of the numbers.`]}],
+   `<div class="lc"><h4>Division tips</h4><ul class="tips"><li>÷ means “shared equally between” or “how many groups of”.</li><li>Use your times tables: 24 ÷ 6 → “6 times what is 24?”</li><li>÷ 2 is half. ÷ 4 is half of a half.</li><li>Big numbers: split them into easy parts.</li><li>Always check by timesing back.</li></ul></div>`)},
  puzzle(el){const EX=[
    {q:`${F(3,4)} of the class is 18 children. How many children are in the class?`,s:[
     `Draw a bar with <b>4</b> boxes (the bottom number). Colour <b>3</b> of them (the top number).${bmodel(24,4,3,{top:'? children',under:18,lab:()=>'?'})}`,
@@ -430,17 +499,17 @@ const L={
 let P=null;
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const secs=()=>Math.round((Date.now()-P.start)/1000);
-function practice(i){stop();const t=T[i];setC(t.c);const N=t.id==='puzzle'?6:8,qs=[],seen=new Set();let g=0;
+function practice(i){stop();const t=ALL[i];setC(t.c);const N=t.id==='puzzle'?6:8,qs=[],seen=new Set();let g=0;
  while(qs.length<N&&g++<300){const q=G[t.id]();const key=q.say+q.a;if(seen.has(key)&&g<200)continue;seen.add(key);qs.push(q)}
  P={i,t,qs,k:0,first:0,extra:0,test:false};showQ()}
-function testIntro(){stop();setC('#7a4fd0');app.innerHTML=`<main class="wrap">${hdr('Big Test','home()')}<div class="who"><span class="e">🏆</span><p><b>Miss Honey:</b> This test mixes everything, like the real OC test. 12 questions, one try each. After each one I'll show you how to work it out.</p></div>
+function testIntro(){stop();setC('#7a4fd0');app.innerHTML=`<main class="wrap">${hdr('Test','home()')}<div class="who"><span class="e">🏆</span><p><b>Miss Honey:</b> This test mixes everything you have learned. 12 questions, one try each. After each one I'll show you how to work it out.</p></div>
  <div class="lc"><ul class="tips"><li>A clock counts up, but there is no rush. Being careful is more important.</li><li>Draw bars in your head (or on paper!).</li></ul></div>${S.test?`<p style="text-align:center">Your best: <b>${S.test.best} of 12</b> in ${fmt(S.test.time)}</p>`:''}<button class="btn" onclick="startTest()">Start ➜</button></main>`;scrollTo(0,0)}
 function startTest(){const ids=shuffle(['name','group','line','equiv','compare','amount','mixed','add','puzzle','puzzle','puzzle','puzzle']);
  P={test:true,qs:ids.map(id=>G[id]()),k:0,first:0,wrong:0,start:Date.now()};
  stop();TM=setInterval(()=>{const e=$('#clk');if(e)e.textContent='⏱ '+fmt(secs())},1000);showQ()}
 function showQ(){const q=P.qs[P.k];P.tried=false;P.lock=false;
  const long=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>8);
- app.innerHTML=`<main class="wrap">${hdr(P.test?'Big Test':P.t.title,P.test?'testIntro()':`topic(${P.i})`)}
+ app.innerHTML=`<main class="wrap">${hdr(P.test?'Test':P.t.title,P.test?'testIntro()':`topic(${P.i})`)}
  ${P.test?`<div class="score"><span>Question ${P.k+1} of ${P.qs.length}</span><span id="clk">⏱ ${fmt(secs())}</span></div>`:''}
  <div class="prog">${P.qs.map((_,j)=>`<i class="${j<P.k?'d':j===P.k?'cur':''}"></i>`).join('')}</div>
  <div class="qcard"><div class="say">${q.say}</div>${q.vis?`<div>${q.vis}</div>`:''}</div>
@@ -465,8 +534,8 @@ function finish(){stop();
   <button class="btn" onclick="startTest()">Try again</button><button class="btn alt" onclick="home()">Home</button></main>`;tone([523,659,784,1047],.13);scrollTo(0,0);return}
  const r=P.first/P.qs.length,st=r===1?3:r>=.75?2:1,id=P.t.id,was=S.stars[id]||0;S.stars[id]=Math.max(was,st);save();const nx=P.i+1;
  app.innerHTML=`<main class="wrap"><div class="res"><div style="font-size:64px">${P.t.e}</div><div class="big">${stars(st)}</div><h2>${st===3?'Amazing!':st===2?'Great work!':'Well done!'}</h2><p>You got <b>${P.first}</b> right first time out of ${P.qs.length}.</p><p>${st<3?'Practise again to get 3 stars.':'You really know this one!'}</p>
- ${!was&&nx<T.length?`<p><b>🔓 ${T[nx].title} is open now!</b></p>`:''}${!was&&nx===T.length?`<p><b>🔓 The Big Test is open now!</b></p>`:''}</div>
- ${nx<T.length?`<button class="btn" onclick="topic(${nx})">Next: ${T[nx].title} ➜</button>`:`<button class="btn" onclick="testIntro()">Try the Big Test 🏆</button>`}
+ ${id!=='div'&&!was&&nx<T.length?`<p><b>🔓 ${T[nx].title} is open now!</b></p>`:''}${id!=='div'&&!was&&nx===T.length?`<p><b>🔓 The Test is open now!</b></p>`:''}</div>
+ ${id==='div'?`<button class="btn" onclick="learn(DI)">Back to the division lesson</button>`:nx<T.length?`<button class="btn" onclick="topic(${nx})">Next: ${T[nx].title} ➜</button>`:`<button class="btn" onclick="testIntro()">Try the Test 🏆</button>`}
  <div class="row2"><button class="btn alt" onclick="practice(${P.i})">Again</button><button class="btn alt" onclick="home()">Home</button></div></main>`;
  tone([523,659,784],.13);scrollTo(0,0)}
 
